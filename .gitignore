@@ -1,0 +1,26 @@
+.venv/
+viewer/node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp
+
+# OS and personal workspace files
+desktop.ini
+.DS_Store
+Thumbs.db
+
+# User-generated viewer translations and local default language config
+viewer/public/locales/*.json
+!viewer/public/locales/en.json
+
+# Keep imports/, exports/, and models/ clean
+imports/*
+exports/*
+models/*
+
+#keep mounting_bracket example only)
+!imports/README.md
+!exports/.gitkeep
+!models/mounting_bracket/
+!models/mounting_bracket/**

@@ -1,0 +1,11 @@
+[project]
+name = "cad-studio"
+version = "0.1.0"
+description = "Parametric 3D CAD & 3D-Printing Studio with build123d, Onshape STEP export, and Three.js preview"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "build123d",
+    "trimesh",
+    "pydantic>=2.0",
+    "numpy",
+]

@@ -1,0 +1,12 @@
+{
+  "width_mm": 40.0,
+  "depth_mm": 35.0,
+  "height_mm": 40.0,
+  "wall_thickness_mm": 4.0,
+  "hole_size": "M4",
+  "holes_per_flange": 2,
+  "add_gussets": true,
+  "gusset_thickness_mm": 3.2,
+  "fillet_radius_mm": 2.0,
+  "bottom_chamfer_mm": 0.6
+}

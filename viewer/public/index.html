@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D CAD &amp; Print Studio — Three.js Preview</title>
+  <link rel="stylesheet" href="/public/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">CAD</span>
+        <div>
+          <h1 data-i18n="appTitle">3D CAD &amp; Print Studio</h1>
+          <p class="subtitle" data-i18n="appSubtitle">build123d · Onshape STEP · FDM DfAM · Three.js</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="select-wrap">
+          <span data-i18n="labelModel">Model</span>
+          <select id="model-select"></select>
+        </label>
+        <label class="select-wrap">
+          <span data-i18n="labelLanguage">Language</span>
+          <select id="lang-select" aria-label="Language"></select>
+        </label>
+        <div class="view-pills" role="group" aria-label="Camera Views">
+          <button data-view="iso" class="pill active" data-i18n="views.iso">Iso</button>
+          <button data-view="front" class="pill" data-i18n="views.front">Front</button>
+          <button data-view="right" class="pill" data-i18n="views.right">Right</button>
+          <button data-view="top" class="pill" data-i18n="views.top">Top</button>
+          <button data-view="back" class="pill" data-i18n="views.back">Back</button>
+          <button data-view="bottom" class="pill" data-i18n="views.bottom">Bottom</button>
+          <button data-view="center" class="pill accent" data-i18n="views.center">Center</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-panel">
+        <section class="panel-section">
+          <div class="section-header">
+            <h2 data-i18n="paramsHeading">Parameters</h2>
+            <button id="btn-reset-params" class="btn-ghost" data-i18n="btnReset" data-i18n-title="btnResetTitle" title="Restore default values">Reset</button>
+          </div>
+          <p id="model-description" class="muted-desc"></p>
+          <form id="params-form" class="params-form"></form>
+          <div class="form-actions">
+            <button id="btn-rebuild" type="button" class="btn-primary" data-i18n="btnRebuild">Rebuild</button>
+          </div>
+          <div id="build-feedback" class="build-feedback hidden"></div>
+        </section>
+      </aside>
+
+      <section class="viewport-wrap" id="viewport-wrap">
+        <div id="canvas-container" class="canvas-container"></div>
+        <div id="labels-overlay" class="labels-overlay"></div>
+
+        <div class="hud-top-left">
+          <div class="hud-chip" id="hud-dims" data-i18n="hudDimsEmpty">Dimensions: –</div>
+          <div class="hud-chip" id="hud-bed" data-i18n="hudBed">Print Bed: 220 × 220 mm</div>
+          <div id="hud-variant-badge" class="hud-chip variant-badge hidden" data-i18n="hudVariantAssembly">View: Assembly</div>
+          <div id="measure-panel" class="measure-panel hidden">
+            <div class="measure-header">
+              <strong data-i18n="measure.title">Measure Tool</strong>
+              <button id="btn-clear-measure" type="button" class="btn-ghost" data-i18n="measure.clear">Clear</button>
+            </div>
+            <div class="measure-tabs" role="group" aria-label="Measurement Mode">
+              <button type="button" data-measure-type="point" class="measure-tab active" data-i18n="measure.tabPoint">Point</button>
+              <button type="button" data-measure-type="edge" class="measure-tab" data-i18n="measure.tabEdge">Edge</button>
+              <button type="button" data-measure-type="face" class="measure-tab" data-i18n="measure.tabFace">Face</button>
+            </div>
+            <div id="measure-status" class="measure-status" data-i18n="measure.statusPoint1">Click 1st point on the part</div>
+            <label id="measure-snap-row" class="measure-snap-row">
+              <input type="checkbox" id="measure-snap" checked />
+              <span data-i18n="measure.snapLabel">Snap to edges/corners</span>
+            </label>
+            <div id="measure-list" class="measure-list"></div>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="mode-group" role="group" aria-label="Display Mode">
+            <button data-mode="shaded" class="mode-btn active" data-i18n="modes.shaded">Shaded + Edges</button>
+            <button data-mode="wireframe" class="mode-btn" data-i18n="modes.wireframe">Wireframe</button>
+            <button data-mode="xray" class="mode-btn" data-i18n="modes.xray">X-Ray</button>
+            <button data-mode="overhang" class="mode-btn" data-i18n="modes.overhang">Overhang Heatmap</button>
+          </div>
+          <div class="hud-right-tools">
+            <div id="variant-group" class="tool-group" role="group" aria-label="Model View">
+              <button id="btn-variant-print" type="button" class="tool-btn active" data-i18n="variants.print" data-i18n-title="variants.printTitle" title="Printable parts / print plate">Print Plate</button>
+              <button id="btn-variant-assembly" type="button" class="tool-btn" data-i18n="variants.assembly" data-i18n-title="variants.assemblyTitle" title="Show assembled model (Assembly)">Assembly</button>
+            </div>
+            <div class="tool-group" role="group" aria-label="Dimensions and Measurement">
+              <button id="btn-toggle-dims" type="button" class="tool-btn active" data-i18n="tools.dims" data-i18n-title="tools.dimsTitle" title="Show X/Y/Z outer dimensions on model">Dimensions</button>
+              <button id="btn-toggle-measure" type="button" class="tool-btn" data-i18n="tools.measure" data-i18n-title="tools.measureTitle" title="Measure point, edge, or face (M key)">Measure (M)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="build-progress-overlay" class="progress-overlay" role="status" aria-live="polite">
+          <div class="progress-card">
+            <div class="progress-top">
+              <span class="progress-spinner" aria-hidden="true"></span>
+              <span id="progress-stage" class="progress-stage" data-i18n="progress.initStudio">Initializing 3D CAD Studio...</span>
+              <span id="progress-pct" class="progress-pct mono">10%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-bar-fill" class="progress-fill" style="width: 10%"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="progress-elapsed" class="mono">0.0 s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom-left">
+          <div class="clip-bar">
+            <label class="clip-toggle">
+              <input type="checkbox" id="clip-enabled" />
+              <span data-i18n="clip.toggle">Section View</span>
+            </label>
+            <select id="clip-axis" disabled>
+              <option value="z" data-i18n="clip.axisZ">Z (Height)</option>
+              <option value="x" data-i18n="clip.axisX">X (Width)</option>
+              <option value="y" data-i18n="clip.axisY">Y (Depth)</option>
+            </select>
+            <input type="range" id="clip-slider" min="0" max="100" step="0.5" value="100" disabled />
+            <span id="clip-value" class="mono">–</span>
+          </div>
+        </div>
+
+        <div id="overhang-legend" class="hud-bottom-right hidden">
+          <span class="legend-dot safe"></span><span data-i18n="legend.safe">&le;45° printable</span>
+          <span class="legend-dot warn"></span><span data-i18n="legend.warn">45–55°</span>
+          <span class="legend-dot danger"></span><span data-i18n="legend.danger">&gt;55° support</span>
+        </div>
+      </section>
+
+      <aside class="sidebar right-panel">
+        <section class="panel-section">
+          <div class="section-header">
+            <h2 data-i18n="dfam.heading">DfAM &amp; Onshape</h2>
+            <span id="status-badge" class="status-badge">–</span>
+          </div>
+          <dl id="metrics-list" class="metrics-list"></dl>
+          <div id="alerts-box" class="alerts-box"></div>
+        </section>
+
+        <section class="panel-section">
+          <h2 data-i18n="exports.heading">Exports</h2>
+          <div id="export-buttons" class="export-buttons"></div>
+          <p class="hint-text" data-i18n-html="exports.hintHtml">
+            <strong>Onshape:</strong> Import <code>.step</code> (millimeters, B-Rep solid).<br />
+            <strong>Slicer:</strong> Open <code>.3mf</code> or <code>.stl</code> directly in PrusaSlicer / OrcaSlicer / Bambu Studio.
+          </p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="/public/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "cad-studio",
+  "displayName": "3D CAD & Print Studio",
+  "description": "Parametric 3D CAD modeling with build123d, guided design & preview interviews, FDM DfAM validation, Onshape STEP export, and an internationalized Three.js preview.",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "Design a parametric wall-mount bracket for a power supply with M4 mounting holes and 3D-print optimization",
+    "Audit the current model for FDM printability, overhangs, and Onshape STEP compatibility",
+    "Open the 3D CAD Studio and preview the current model with the overhang heatmap"
+  ]
+}
